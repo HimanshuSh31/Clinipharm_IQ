@@ -24,6 +24,27 @@ html, body, [class*="css"] {
 #MainMenu  { visibility: hidden; }
 footer     { visibility: hidden; }
 
+/* Force visibility of the top header and sidebar toggle controls */
+header, [data-testid="stHeader"] {
+    visibility: visible !important;
+    display: block !important;
+    background: transparent !important;
+}
+
+[data-testid="collapsedControl"] {
+    display: flex !important;
+    visibility: visible !important;
+    background-color: #2563EB !important; /* Bright blue background */
+    color: white !important;
+    border-radius: 8px !important;
+    z-index: 999999 !important;
+    box-shadow: 0 4px 12px rgba(37,99,235,0.3) !important;
+}
+
+[data-testid="collapsedControl"] * {
+    color: white !important;
+}
+
 .main .block-container {
     padding-top: 1.75rem;
     padding-bottom: 2.5rem;

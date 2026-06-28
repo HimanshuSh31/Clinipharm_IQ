@@ -153,8 +153,6 @@ def _clear_attempts(email: str) -> None:
 # ---------------------------------------------------------------------------
 
 def _auth_page() -> None:
-    inject_css()
-
     _, mid, _ = st.columns([1, 1.6, 1])
     with mid:
         st.markdown("""
@@ -366,6 +364,9 @@ def main() -> None:
             )
         return
 
+    # Render sidebar on login page to keep the sidebar expanded and prevent layout jumps
+    inject_css()
+    sidebar_logo("Access Portal")
     _auth_page()
 
 

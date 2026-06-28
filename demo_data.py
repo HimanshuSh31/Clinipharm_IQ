@@ -90,25 +90,27 @@ DEMO_CUSTOMERS = [
 
 
 def seed_demo_data() -> None:
-    """Seed demo drugs and customer if the Drugs table is empty."""
-    if drug_view_all_data():
-        return   # already has data — do not reseed
+    """Seed demo drugs if Drugs table is empty, and demo customer if missing."""
+    # 1. Seed drugs if empty
+    if not drug_view_all_data():
+        logger.info("Seeding demo drugs...")
+        drugs_added = 0
+        for d in DEMO_DRUGS:
+            ok = drug_add_data(
+                d["name"], d["expdate"], d["use"], d["qty"], d["id"],
+                d["price"], d["image"], d["category"], d["supplier"], d["prescription"]
+            )
+            if ok:
+                drugs_added += 1
+        logger.info("Demo seed complete: %d drugs.", drugs_added)
 
-    logger.info("Seeding demo data...")
-
-    drugs_added = 0
-    for d in DEMO_DRUGS:
-        ok = drug_add_data(
-            d["name"], d["expdate"], d["use"], d["qty"], d["id"],
-            d["price"], d["image"], d["category"], d["supplier"], d["prescription"]
-        )
-        if ok:
-            drugs_added += 1
-
-    for c in DEMO_CUSTOMERS:
-        customer_add_data(
-            c["name"], hash_password(c["password"]),
-            c["email"], c["state"], c["phone"]
-        )
-
-    logger.info("Demo seed complete: %d drugs, %d customer(s).", drugs_added, len(DEMO_CUSTOMERS))
+    # 2. Seed customer if demo@pharma.com is missing
+    from database import customer_get_by_email
+    if not customer_get_by_email("demo@pharma.com"):
+        logger.info("Seeding demo customer 'demo@pharma.com'...")
+        for c in DEMO_CUSTOMERS:
+            customer_add_data(
+                c["name"], hash_password(c["password"]),
+                c["email"], c["state"], c["phone"]
+            )
+        logger.info("Demo seed complete: demo customer added.")

@@ -64,8 +64,8 @@ def send_low_stock_alert(drugs: List[tuple]) -> Tuple[bool, str]:
         f"Hello,\n\n"
         f"{len(drugs)} drug(s) are running low on stock and require restocking:\n\n"
         f"{rows}\n\n"
-        f"Please log into PharmaSystem to restock these items.\n\n"
-        f"— PharmaSystem Auto-Alert"
+        f"Please log into Clinipharm IQ to restock these items.\n\n"
+        f"— Clinipharm IQ Auto-Alert"
     )
 
     msg = MIMEMultipart()

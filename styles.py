@@ -24,11 +24,6 @@ html, body, [class*="css"] {
 #MainMenu  { visibility: hidden; }
 footer     { visibility: hidden; }
 
-[data-testid="stHeader"] {
-    background: transparent !important;
-    box-shadow: none !important;
-}
-
 .main .block-container {
     padding-top: 1.75rem;
     padding-bottom: 2.5rem;

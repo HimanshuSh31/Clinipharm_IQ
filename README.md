@@ -2,9 +2,7 @@
 
 <div align="center">
 
-[![Live Demo](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://clinipharm-iq.streamlit.app/)
-&nbsp;
-[![CI](https://github.com/HimanshuSh31/Clinipharm_IQ/actions/workflows/ci.yml/badge.svg)](https://github.com/HimanshuSh31/Clinipharm_IQ/actions)
+[![CI](https://github.com/HimanshuSh31/Clinipharm_IQ/actions/workflows/ci.yml/badge.svg)](https://github.com/HimanshuSh31/Clinipharm_IQ/actions/workflows/ci.yml)
 &nbsp;
 ![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
 &nbsp;
@@ -14,23 +12,33 @@
 &nbsp;
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-4169E1?logo=postgresql&logoColor=white)
 &nbsp;
-![Tests](https://img.shields.io/badge/Tests-85%20passed-22C55E?logo=pytest&logoColor=white)
-&nbsp;
 ![License](https://img.shields.io/badge/License-Educational-F59E0B)
 
 <br/>
 
-A **full-featured, clinical-grade** pharmacy management web application built with Python and Streamlit, backed by SQLite / PostgreSQL. Features separate Admin and Customer portals with secure authentication, real-time inventory tracking, drug-drug contraindication alerts, prescription enforcers, one-click refills, interactive analytics, and regulatory audit logs.
+A pharmacy checkout and inventory project built with Python and Streamlit. It supports SQLite and PostgreSQL and includes customer and admin views.
 
-[**▶ Open Live Demo**](https://clinipharm-iq.streamlit.app/) · [Report Bug](https://github.com/HimanshuSh31/Clinipharm_IQ/issues) · [Request Feature](https://github.com/HimanshuSh31/Clinipharm_IQ/issues)
+[**Checkout walkthrough**](https://himanshush31.github.io/My_Portfolio/projects/clinipharm.html) · [Rollback test](tests/test_database.py#L200-L218) · [Test workflow](https://github.com/HimanshuSh31/Clinipharm_IQ/actions/workflows/ci.yml) · [Report an issue](https://github.com/HimanshuSh31/Clinipharm_IQ/issues)
 
 </div>
+
+## What happens when the second item is missing?
+
+Order `ORD-004` requests five units of an existing product, then an unknown product ID. The [checkout function](database.py#L767-L838) writes the order, line items and stock changes in one transaction. When an update affects no rows, it rolls back the transaction.
+
+The [regression test](tests/test_database.py#L200-L218) checks the failure result and compares two stock counts before and after the order. The [fixture](tests/conftest.py) uses in-memory SQLite. A separate test covers insufficient stock.
+
+Run the rollback check from the repository root after installing the dependencies.
+
+```bash
+python -m pytest tests/test_database.py::TestOrderPlacement::test_place_order_full_rollback_on_failure -q
+```
 
 ---
 
 ## 🚀 Live Demo
 
-> **[https://clinipharm-iq.streamlit.app](https://clinipharm-iq.streamlit.app/)**
+[Open the Streamlit demo](https://clinipharm-iq.streamlit.app/). The app may need to wake up after inactivity. You can read the [checkout walkthrough](https://himanshush31.github.io/My_Portfolio/projects/clinipharm.html) without starting the app.
 
 The demo is pre-loaded with **10 realistic drugs** across 6 categories, including deliberately low-stock items and a ready-made customer account so you can explore every feature immediately.
 
@@ -138,14 +146,10 @@ Clinipharm_IQ/
 │
 ├── tests/
 │   ├── conftest.py      # pytest fixtures — isolated in-memory DB per test
-│   ├── test_database.py # 40 tests — CRUD, atomic orders, rollback, CASCADE
-│   ├── test_auth.py     # 33 tests — hashing, validators, rate limiting
+│   ├── test_database.py # 39 tests — CRUD, atomic orders, rollback, CASCADE
+│   ├── test_auth.py     # 34 tests — hashing, validators, rate limiting
 │   ├── test_phase3.py   # 8 tests — clinical statuses, contraindications, refills
 │   └── test_phase4.py   # 4 tests — PG wrapper, audit logs, auto-user detection
-│
-├── .streamlit/
-│   ├── config.toml           # Premium medical-blue color theme
-│   └── secrets.toml.example  # Secrets template for Streamlit Cloud
 │
 ├── .github/
 │   └── workflows/ci.yml      # Run pytest on every push / PR to main
@@ -204,19 +208,19 @@ streamlit run main.py
 ## 🧪 Tests
 
 ```bash
-$env:PYTHONPATH="." ; python -m pytest
+python -m pytest tests/ -v --tb=short
 ```
 
-**85 tests · ~2.5 s · in-memory SQLite · no server required**
+The suite runs against in-memory SQLite and does not require a running Streamlit server.
 
 | Test File | Count | What's Covered |
 |---|---|---|
-| `test_database.py` | 40 | CRUD, atomic orders, rollback, CASCADE delete, low-stock, bulk import, constraint violations |
-| `test_auth.py` | 33 | PBKDF2 hashing, strength validation, email/phone regex, rate limiting, admin auth |
+| `test_database.py` | 39 | CRUD, atomic orders, rollback, CASCADE delete, low-stock, bulk import, constraint violations |
+| `test_auth.py` | 34 | PBKDF2 hashing, strength validation, email/phone regex, rate limiting, admin auth |
 | `test_phase3.py` | 8 | Order lifecycle state transitions, category contraindication checks, and refill age validations |
 | `test_phase4.py` | 4 | PostgreSQL query param translation, auto-resolving active user sessions, and atomic audit logging |
 
-CI runs automatically on every push and PR via [GitHub Actions](https://github.com/HimanshuSh31/Clinipharm_IQ/actions).
+[GitHub Actions](https://github.com/HimanshuSh31/Clinipharm_IQ/actions/workflows/ci.yml) runs the suite for pushes and pull requests targeting `main`.
 
 ---
 
